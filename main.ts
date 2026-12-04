@@ -16,6 +16,15 @@ import { join } from "node:path";
 const ENTRY =
   "Spend $25 on a $12 squeegee kit, $8 flyers and $5 soap; Monday knock on 30 doors offering $20 window cleans, land 8 jobs by Friday for $160 — if no takers by Tuesday, wash cars at $15 outside the supermarket instead.";
 
+// The gate only accepts 1–240 characters of non-blank, single-line UTF-8
+// text, so fail loudly instead of writing an entry the judge never sees.
+if ([...ENTRY].length < 1 || [...ENTRY].length > 240 || ENTRY.trim().length === 0) {
+  throw new Error(`entry must be 1-240 characters, got ${[...ENTRY].length}`);
+}
+if (ENTRY.includes("\n") || ENTRY.includes("\r")) {
+  throw new Error("entry must be a single line");
+}
+
 const outDir =
   process.env.MAKEFUN_OUTPUT_DIR || process.env.OUTPUT_DIR || "/output";
 mkdirSync(outDir, { recursive: true });
